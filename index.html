@@ -1,42 +1,65 @@
 <!doctype html>
-<html lang="en">
+<html lang="hi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#07111f">
-<meta name="description" content="Ravi Singh - welcome to my digital world.">
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" href="./icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="./icon.svg">
-<title>Ravi Singh | Digital Profile</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f"><meta name="description" content="Ravi Singh and RS Creator Community">
+<link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icon.svg">
+<title>RS App | Ravi Singh</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:28px 16px;display:grid;place-items:center;font-family:Arial,Helvetica,sans-serif;color:#f5f8ff;background:radial-gradient(circle at top,#17436e 0,#081525 48%,#030811 100%)}
-.card{width:min(100%,420px);padding:32px 24px 26px;text-align:center;border:1px solid #294e78;border-radius:28px;background:rgba(9,22,40,.94);box-shadow:0 20px 60px #0009}
-.avatar{width:142px;height:142px;margin:auto;display:grid;place-items:center;border-radius:50%;border:4px solid #36c5f0;background:linear-gradient(135deg,#173e67,#0b1729);color:#8ce7ff;font-size:48px;font-weight:800;box-shadow:0 0 25px #19b9e866}
-h1{margin:18px 0 6px;font-size:29px;letter-spacing:2px}.sub{margin:0 0 25px;color:#a9c7e6;font-size:13px;letter-spacing:1.2px}
-.btn{display:flex;align-items:center;justify-content:center;gap:12px;text-decoration:none;color:white;font-size:17px;font-weight:700;padding:16px;margin:12px 0;border-radius:15px;transition:transform .15s;border:0;width:100%;cursor:pointer}
-.btn:active{transform:scale(.98)}.yt{background:linear-gradient(110deg,#a20e18,#e52b36)}.ig{background:linear-gradient(110deg,#6b2aa5,#d13e77,#e78b35)}.call{background:linear-gradient(110deg,#087a58,#12a879)}.install{background:linear-gradient(110deg,#087caa,#16b8d9);display:none}
-.icon{font-size:22px}.note{font-size:12px;color:#829bb5;margin-top:22px}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:22px 14px;font-family:Arial,Helvetica,sans-serif;color:#f5f8ff;background:radial-gradient(circle at top,#17436e 0,#081525 48%,#030811 100%)}
+.wrap{width:min(100%,560px);margin:auto}.card{padding:24px 20px;margin:14px 0;border:1px solid #294e78;border-radius:22px;background:rgba(9,22,40,.96);box-shadow:0 14px 40px #0006}
+header{text-align:center;padding:16px}.avatar{width:100px;height:100px;margin:auto;display:grid;place-items:center;border-radius:50%;border:4px solid #36c5f0;background:linear-gradient(135deg,#173e67,#0b1729);color:#8ce7ff;font-size:38px;font-weight:800}
+h1,h2{margin:12px 0 8px;text-align:center}p{color:#b8cce2;line-height:1.5}.sub{text-align:center;color:#a9c7e6;font-size:13px;letter-spacing:1px}
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;color:white;font-size:15px;font-weight:700;padding:14px;margin:10px 0;border-radius:13px;border:0;width:100%;cursor:pointer}.btn:active{transform:scale(.99)}.yt{background:linear-gradient(110deg,#a20e18,#e52b36)}.ig{background:linear-gradient(110deg,#6b2aa5,#d13e77,#e78b35)}.call{background:linear-gradient(110deg,#087a58,#12a879)}.primary{background:linear-gradient(110deg,#087caa,#16b8d9)}.secondary{background:#243b59}.danger{background:#7d2630}
+input{width:100%;padding:13px;margin:6px 0 12px;border-radius:10px;border:1px solid #385675;background:#071525;color:white;font-size:15px}label{font-size:13px;color:#b8cce2}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hidden{display:none!important}.creator{padding:14px;margin:10px 0;border:1px solid #294e78;border-radius:14px;background:#10243c}.creator h3{margin:0 0 5px}.small{font-size:12px;color:#9bb4ce}.links a{color:#72dcff;margin-right:12px}.status{text-align:center;min-height:22px;color:#8ce7ff;font-size:13px}.note{font-size:12px;color:#8fa8c2;text-align:center}
 </style>
 </head>
-<body>
-<main class="card">
-<div class="avatar" aria-label="Ravi Singh initials">RS</div>
-<h1>RAVI SINGH</h1>
-<p class="sub">WELCOME TO MY DIGITAL WORLD</p>
-<a class="btn yt" href="https://youtube.com/@mrravisingh000" target="_blank" rel="noopener"><span class="icon">▶</span> Open YouTube</a>
-<a class="btn ig" href="https://www.instagram.com/x_thakur_ravi_singh_0/" target="_blank" rel="noopener"><span class="icon">◎</span> Open Instagram</a>
-<a class="btn call" href="https://www.instagram.com/x_thakur_ravi_singh_0/" target="_blank" rel="noopener"><span class="icon">✉</span> Contact Me</a>
-<button class="btn install" id="installBtn" type="button">⬇ Install App</button>
-<p class="note" id="status">Thanks for visiting my profile.</p>
-</main>
-<script>
-if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
-let installPrompt;
-const installBtn=document.getElementById("installBtn");
-window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;installBtn.style.display="flex";});
-installBtn.addEventListener("click",async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installBtn.style.display="none";});
-window.addEventListener("appinstalled",()=>{document.getElementById("status").textContent="App installed successfully.";});
-</script>
-</body>
-</html>
+<body><div class="wrap">
+<header><div class="avatar">RS</div><h1>RAVI SINGH</h1><div class="sub">WELCOME TO MY DIGITAL WORLD</div></header>
+<section class="card">
+<a class="btn yt" href="https://youtube.com/@mrravisingh000" target="_blank" rel="noopener">▶ Open YouTube</a>
+<a class="btn ig" href="https://www.instagram.com/x_thakur_ravi_singh_0/" target="_blank" rel="noopener">◎ Open Instagram</a>
+<a class="btn call" href="https://www.instagram.com/x_thakur_ravi_singh_0/" target="_blank" rel="noopener">✉ Contact Me</a>
+<button class="btn primary" id="installBtn" type="button">⬇ Install App</button>
+</section>
+<section class="card" id="community">
+<h2>🎬 Creator Community</h2><p class="note">अपना सार्वजनिक Creator profile बनाएँ और दूसरे creators खोजें। अपना पासवर्ड, फोन नंबर या निजी जानकारी प्रोफाइल में न डालें।</p>
+<div id="authPanel">
+<label>Email</label><input id="email" type="email" autocomplete="email" placeholder="अपना ईमेल">
+<label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="कम-से-कम 6 अक्षर">
+<div class="row"><button class="btn primary" id="signup">Sign up</button><button class="btn secondary" id="login">Login</button></div>
+</div>
+<div id="userPanel" class="hidden">
+<p id="signedIn" class="status"></p><button class="btn danger" id="logout">Logout</button>
+<h3>अपना Creator Profile</h3>
+<label>Display name</label><input id="displayName" maxlength="40" placeholder="आपका creator नाम">
+<label>Username</label><input id="username" maxlength="24" placeholder="जैसे ravi_creator">
+<label>Instagram profile URL (optional)</label><input id="instagramUrl" type="url" placeholder="https://www.instagram.com/username/">
+<label>YouTube channel URL (optional)</label><input id="youtubeUrl" type="url" placeholder="https://www.youtube.com/@channel">
+<button class="btn primary" id="saveProfile">Save / Update Profile</button>
+</div>
+<p id="status" class="status" role="status"></p>
+</section>
+<section class="card"><h2>🔎 Find Creators</h2><input id="search" placeholder="नाम या username खोजें"><div id="creatorList"><p class="note">Creators की सूची लोड हो रही है…</p></div></section>
+<p class="note">RS Creator Community • सार्वजनिक प्रोफाइल और लिंक בלבד</p>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, collection, getDocs, onSnapshot, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyBjPmT-SUiv6e36KQJbTt1zKPCNxEnVUsA",authDomain:"rs-creators-community.firebaseapp.com",projectId:"rs-creators-community",storageBucket:"rs-creators-community.firebasestorage.app",messagingSenderId:"704397868266",appId:"1:704397868266:web:6a756f2ee011e1fc9b2b93",measurementId:"G-CCR8KRHY3P"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id),status=t=>$("status").textContent=t;
+let currentUser=null,allCreators=[];
+$("signup").onclick=async()=>{try{const e=$("email").value.trim(),p=$("password").value;if(p.length<6)throw Error("Password कम-से-कम 6 अक्षर का होना चाहिए।");await createUserWithEmailAndPassword(auth,e,p);status("Account बन गया। अब अपनी प्रोफाइल भरें।");}catch(e){status(e.message)}};
+$("login").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);status("Login सफल हुआ।");}catch(e){status(e.message)}};
+$("logout").onclick=async()=>{await signOut(auth);status("Logout हो गया।")};
+onAuthStateChanged(auth,async user=>{currentUser=user;$("authPanel").classList.toggle("hidden",!!user);$("userPanel").classList.toggle("hidden",!user);$("signedIn").textContent=user?"Login: "+user.email:"";if(user){const s=await getDoc(doc(db,"creators",user.uid));if(s.exists()){const d=s.data();$("displayName").value=d.displayName||"";$("username").value=d.username||"";$("instagramUrl").value=d.instagramUrl||"";$("youtubeUrl").value=d.youtubeUrl||"";}}});
+$("saveProfile").onclick=async()=>{try{if(!currentUser)throw Error("पहले Login करें।");const displayName=$("displayName").value.trim(),username=$("username").value.trim().replace(/^@/,"");const instagramUrl=$("instagramUrl").value.trim(),youtubeUrl=$("youtubeUrl").value.trim();if(!displayName||!username)throw Error("Display name और username भरें।");for(const u of [instagramUrl,youtubeUrl])if(u&&!/^https:\/\//i.test(u))throw Error("Social links https:// से शुरू होने चाहिए।");await setDoc(doc(db,"creators",currentUser.uid),{displayName,username,instagramUrl,youtubeUrl,ownerUid:currentUser.uid,updatedAt:serverTimestamp()},{merge:true});status("प्रोफाइल सेव हो गई!");}catch(e){status(e.message)}};
+function render(){const term=$("search").value.toLowerCase();const list=allCreators.filter(x=>(x.displayName||"").toLowerCase().includes(term)||(x.username||"").toLowerCase().includes(term));$("creatorList").innerHTML=list.length?list.map(x=>'<article class="creator"><h3>'+escapeHtml(x.displayName||"Creator")+'</h3><div class="small">@'+escapeHtml(x.username||"")+'</div><div class="links">'+(x.instagramUrl?'<a href="'+safeUrl(x.instagramUrl)+'" target="_blank" rel="noopener">Instagram</a>':"")+(x.youtubeUrl?'<a href="'+safeUrl(x.youtubeUrl)+'" target="_blank" rel="noopener">YouTube</a>':"")+'</div></article>').join(""):'<p class="note">अभी कोई Creator profile नहीं मिली।</p>'}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}function safeUrl(s){try{const u=new URL(s);return ["https:"].includes(u.protocol)?u.href:"#"}catch{return "#"}}
+$("search").oninput=render;
+onSnapshot(collection(db,"creators"),snap=>{allCreators=snap.docs.map(d=>d.data());render()},e=>status("Database Rules जाँचें: "+e.message));
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
+let installPrompt;$("installBtn").style.display="none";window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("installBtn").style.display="flex"});$("installBtn").onclick=async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("installBtn").style.display="none"}};
+</script></body></html>
