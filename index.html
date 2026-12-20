@@ -2,16 +2,20 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07111f">
+<meta name="description" content="Ravi Singh - welcome to my digital world.">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
 <title>Ravi Singh | Digital Profile</title>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:28px 16px;display:grid;place-items:center;font-family:Arial,Helvetica,sans-serif;color:#f5f8ff;background:radial-gradient(circle at top,#17436e 0,#081525 48%,#030811 100%)}
 .card{width:min(100%,420px);padding:32px 24px 26px;text-align:center;border:1px solid #294e78;border-radius:28px;background:rgba(9,22,40,.94);box-shadow:0 20px 60px #0009}
 .avatar{width:142px;height:142px;margin:auto;display:grid;place-items:center;border-radius:50%;border:4px solid #36c5f0;background:linear-gradient(135deg,#173e67,#0b1729);color:#8ce7ff;font-size:48px;font-weight:800;box-shadow:0 0 25px #19b9e866}
 h1{margin:18px 0 6px;font-size:29px;letter-spacing:2px}.sub{margin:0 0 25px;color:#a9c7e6;font-size:13px;letter-spacing:1.2px}
-.btn{display:flex;align-items:center;justify-content:center;gap:12px;text-decoration:none;color:white;font-size:17px;font-weight:700;padding:16px;margin:12px 0;border-radius:15px;transition:transform .15s}
-.btn:active{transform:scale(.98)}.yt{background:linear-gradient(110deg,#a20e18,#e52b36)}.ig{background:linear-gradient(110deg,#6b2aa5,#d13e77,#e78b35)}.call{background:linear-gradient(110deg,#087a58,#12a879)}
+.btn{display:flex;align-items:center;justify-content:center;gap:12px;text-decoration:none;color:white;font-size:17px;font-weight:700;padding:16px;margin:12px 0;border-radius:15px;transition:transform .15s;border:0;width:100%;cursor:pointer}
+.btn:active{transform:scale(.98)}.yt{background:linear-gradient(110deg,#a20e18,#e52b36)}.ig{background:linear-gradient(110deg,#6b2aa5,#d13e77,#e78b35)}.call{background:linear-gradient(110deg,#087a58,#12a879)}.install{background:linear-gradient(110deg,#087caa,#16b8d9);display:none}
 .icon{font-size:22px}.note{font-size:12px;color:#829bb5;margin-top:22px}
 </style>
 </head>
@@ -23,7 +27,16 @@ h1{margin:18px 0 6px;font-size:29px;letter-spacing:2px}.sub{margin:0 0 25px;colo
 <a class="btn yt" href="https://youtube.com/@mrravisingh000" target="_blank" rel="noopener"><span class="icon">▶</span> Open YouTube</a>
 <a class="btn ig" href="https://www.instagram.com/x_thakur_ravi_singh_0/" target="_blank" rel="noopener"><span class="icon">◎</span> Open Instagram</a>
 <a class="btn call" href="https://www.instagram.com/x_thakur_ravi_singh_0/" target="_blank" rel="noopener"><span class="icon">✉</span> Contact Me</a>
-<p class="note">Thanks for visiting my profile.</p>
+<button class="btn install" id="installBtn" type="button">⬇ Install App</button>
+<p class="note" id="status">Thanks for visiting my profile.</p>
 </main>
+<script>
+if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
+let installPrompt;
+const installBtn=document.getElementById("installBtn");
+window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;installBtn.style.display="flex";});
+installBtn.addEventListener("click",async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installBtn.style.display="none";});
+window.addEventListener("appinstalled",()=>{document.getElementById("status").textContent="App installed successfully.";});
+</script>
 </body>
 </html>
