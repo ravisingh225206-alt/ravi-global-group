@@ -15,6 +15,7 @@
 <div class="card"><h2>📊 Community Statistics</h2><div class="grid"><div><div class="stat" id="members">—</div><div class="small">कुल सदस्य</div></div><div><div class="stat" id="igCount">—</div><div class="small">Instagram प्रोफाइल</div></div><div><div class="stat" id="ytCount">—</div><div class="small">YouTube चैनल</div></div><div><div class="stat" id="tgCount">—</div><div class="small">Telegram लिंक</div></div></div></div>
 <div class="card"><h2>🔐 मेरे निजी सोशल लिंक</h2><p class="small">ये लिंक केवल आपको दिखेंगे। लिंक जोड़ने से उस प्लेटफॉर्म का निजी Inbox या Notifications इस ऐप में नहीं आते।</p><label>Instagram URL</label><input id="myIg" type="url" placeholder="https://instagram.com/username"><label>YouTube URL</label><input id="myYt" type="url" placeholder="https://youtube.com/@channel"><label>Telegram URL</label><input id="myTg" type="url" placeholder="https://t.me/username"><label>अन्य अकाउंट URL</label><input id="myOther" type="url" placeholder="वैकल्पिक"><button id="saveLinks">मेरे निजी लिंक सेव करें</button><p id="privateStatus" class="status"></p></div>
 <div class="card"><h2>🌐 Public Creator Directory</h2><p class="small">यहाँ केवल वे सार्वजनिक लिंक दिखेंगे जिन्हें आप सार्वजनिक करना चुनें।</p><label>Public Instagram URL</label><input id="pubIg" type="url"><label>Public YouTube URL</label><input id="pubYt" type="url"><label>Public Telegram URL</label><input id="pubTg" type="url"><button id="savePublic">Public Profile अपडेट करें</button><input id="search" placeholder="Creator खोजें"><div id="directory"></div><p id="directoryStatus" class="status"></p></div>
+<div class="card" id="instagramSection"><h2>📸 Instagram Explorer</h2><p class="small">Instagram पर Username से प्रोफाइल खोलें। किसी भी नाम से पूरे Instagram की खोज या Instagram Follow/Online Status इस ऐप में उपलब्ध नहीं है।</p><label>Instagram Username</label><input id="igUsername" maxlength="30" placeholder="जैसे ravi_singh"><button id="openInstagram">Instagram Profile खोलें</button><label>Public Instagram Post / Reel URL (वैकल्पिक)</label><input id="igPostUrl" type="url" placeholder="https://www.instagram.com/p/... या /reel/..."><button id="showInstagramPost" class="dark">Public Post यहाँ दिखाएँ</button><div id="instagramEmbed" class="profile"></div><p id="igStatus" class="status"></p><p class="small">नोट: Instagram की अनुमति/embedding सेटिंग के कारण कुछ पोस्ट यहाँ नहीं दिखेंगी।</p></div>
 <div class="card" id="videoSection"><h2>🎬 Videos</h2><p class="small">YouTube की सार्वजनिक वीडियो यहाँ शेयर कर सकते हैं।</p><label>वीडियो का नाम</label><input id="videoTitle" maxlength="80" placeholder="वीडियो का नाम"><label>YouTube वीडियो लिंक</label><input id="videoUrl" type="url" placeholder="https://youtu.be/..."><button id="postVideo">वीडियो शेयर करें</button><p id="videoStatus" class="status"></p><div id="videoFeed"></div></div>
 <div class="card" id="messageSection"><h2>💬 Messages</h2><p class="small">Search में किसी Creator का Message दबाकर निजी चैट शुरू करें।</p><p id="chatWith" class="status">अभी कोई चैट चुनी नहीं गई।</p><div id="chatMessages" class="profile" style="max-height:220px;overflow:auto"></div><input id="messageText" maxlength="1000" placeholder="अपना मैसेज लिखें"><button id="sendMessage">मैसेज भेजें</button><p id="messageStatus" class="status"></p></div>
 <div class="card" id="myProfileSection"><h2>👤 मेरी प्रोफाइल</h2><p id="myProfileText" class="muted">तुम्हारी प्रोफाइल जानकारी</p><button id="goMyProfile" class="dark">मेरे सोशल लिंक पर जाएँ</button></div>
@@ -80,6 +81,25 @@ $("sendMessage").onclick=async()=>{
  if(!t)return;
  try{await addDoc(collection(db,"chats",activeChatId,"messages"),{senderUid:user.uid,text:t,createdAt:serverTimestamp()});$("messageText").value=""}
  catch(e){$("messageStatus").textContent="मैसेज नहीं गया: "+e.message}
+};
+$("openInstagram").onclick=()=>{
+ const name=$("igUsername").value.trim().replace(/^@/,"");
+ if(!/^[A-Za-z0-9._]{1,30}$/.test(name)){msg("igStatus","सही Instagram Username लिखें।");return}
+ window.open("https://www.instagram.com/"+encodeURIComponent(name)+"/","_blank","noopener");
+};
+$("showInstagramPost").onclick=()=>{
+ const raw=$("igPostUrl").value.trim();
+ try{
+  const u=new URL(raw);
+  if(u.hostname!=="www.instagram.com"&&u.hostname!=="instagram.com")throw Error();
+  if(!/^\/(p|reel|tv)\/[A-Za-z0-9_-]+/.test(u.pathname))throw Error();
+  const clean="https://www.instagram.com"+u.pathname;
+  $("instagramEmbed").innerHTML='<blockquote class="instagram-media" data-instgrm-permalink="'+esc(clean)+'" data-instgrm-version="14" style="background:#fff;border:0;border-radius:12px;margin:0 auto;max-width:540px;width:100%"></blockquote>';
+  if(!document.getElementById("instagram-embed-script")){
+   const s=document.createElement("script");s.id="instagram-embed-script";s.async=true;s.src="https://www.instagram.com/embed.js";document.body.appendChild(s);
+  }else if(window.instgrm&&window.instgrm.Embeds){window.instgrm.Embeds.process();}
+  msg("igStatus","अगर पोस्ट सार्वजनिक और embedding enabled है, तो थोड़ी देर में दिखेगी।");
+ }catch(e){msg("igStatus","कृपया Instagram की सही Public Post या Reel URL डालें।")}
 };
 function youtubeId(v){
  try{const u=new URL(v);if(u.hostname.includes("youtu.be"))return u.pathname.slice(1);if(u.hostname.includes("youtube.com"))return u.searchParams.get("v")||u.pathname.split("/").filter(Boolean).pop()}
