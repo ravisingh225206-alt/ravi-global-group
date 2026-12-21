@@ -15,15 +15,18 @@
 <div class="card"><h2>📊 Community Statistics</h2><div class="grid"><div><div class="stat" id="members">—</div><div class="small">कुल सदस्य</div></div><div><div class="stat" id="igCount">—</div><div class="small">Instagram प्रोफाइल</div></div><div><div class="stat" id="ytCount">—</div><div class="small">YouTube चैनल</div></div><div><div class="stat" id="tgCount">—</div><div class="small">Telegram लिंक</div></div></div></div>
 <div class="card"><h2>🔐 मेरे निजी सोशल लिंक</h2><p class="small">ये लिंक केवल आपको दिखेंगे। लिंक जोड़ने से उस प्लेटफॉर्म का निजी Inbox या Notifications इस ऐप में नहीं आते।</p><label>Instagram URL</label><input id="myIg" type="url" placeholder="https://instagram.com/username"><label>YouTube URL</label><input id="myYt" type="url" placeholder="https://youtube.com/@channel"><label>Telegram URL</label><input id="myTg" type="url" placeholder="https://t.me/username"><label>अन्य अकाउंट URL</label><input id="myOther" type="url" placeholder="वैकल्पिक"><button id="saveLinks">मेरे निजी लिंक सेव करें</button><p id="privateStatus" class="status"></p></div>
 <div class="card"><h2>🌐 Public Creator Directory</h2><p class="small">यहाँ केवल वे सार्वजनिक लिंक दिखेंगे जिन्हें आप सार्वजनिक करना चुनें।</p><label>Public Instagram URL</label><input id="pubIg" type="url"><label>Public YouTube URL</label><input id="pubYt" type="url"><label>Public Telegram URL</label><input id="pubTg" type="url"><button id="savePublic">Public Profile अपडेट करें</button><input id="search" placeholder="Creator खोजें"><div id="directory"></div><p id="directoryStatus" class="status"></p></div>
+<div class="card" id="videoSection"><h2>🎬 Videos</h2><p class="small">YouTube की सार्वजनिक वीडियो यहाँ शेयर कर सकते हैं।</p><label>वीडियो का नाम</label><input id="videoTitle" maxlength="80" placeholder="वीडियो का नाम"><label>YouTube वीडियो लिंक</label><input id="videoUrl" type="url" placeholder="https://youtu.be/..."><button id="postVideo">वीडियो शेयर करें</button><p id="videoStatus" class="status"></p><div id="videoFeed"></div></div>
+<div class="card" id="messageSection"><h2>💬 Messages</h2><p class="small">Search में किसी Creator का Message दबाकर निजी चैट शुरू करें।</p><p id="chatWith" class="status">अभी कोई चैट चुनी नहीं गई।</p><div id="chatMessages" class="profile" style="max-height:220px;overflow:auto"></div><input id="messageText" maxlength="1000" placeholder="अपना मैसेज लिखें"><button id="sendMessage">मैसेज भेजें</button><p id="messageStatus" class="status"></p></div>
+<div class="card" id="myProfileSection"><h2>👤 मेरी प्रोफाइल</h2><p id="myProfileText" class="muted">तुम्हारी प्रोफाइल जानकारी</p><button id="goMyProfile" class="dark">मेरे सोशल लिंक पर जाएँ</button></div>
 <div class="card"><button id="logout" class="dark">Logout</button></div>
 </section></main>
-<nav id="nav" class="nav hidden"><button data-go="home">🏠 Home</button><button data-go="directory">🔎 Explore</button><button data-go="messages">💬 Messages</button><button data-go="profile">👤 Profile</button></nav>
+<nav id="nav" class="nav hidden"><button data-go="home">🏠 Home</button><button data-go="directory">🔎 Search</button><button data-go="videos">🎬 Videos</button><button data-go="messages">💬 Chat</button><button data-go="profile">👤 Profile</button></nav>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import {getAuth,RecaptchaVerifier,signInWithPhoneNumber,GoogleAuthProvider,signInWithPopup,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import {getFirestore,doc,setDoc,getDoc,collection,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import {getFirestore,doc,setDoc,getDoc,collection,onSnapshot,serverTimestamp,addDoc,deleteDoc,query,orderBy} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyBjPmT-SUiv6e36KQJbTt1zKPCNxEnVUsA",authDomain:"rs-creators-community.firebaseapp.com",projectId:"rs-creators-community",storageBucket:"rs-creators-community.firebasestorage.app",messagingSenderId:"704397868266",appId:"1:704397868266:web:6a756f2ee011e1fc9b2b93"};
-const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);let confirmation=null,recaptcha=null,user=null,profiles=[];
+const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);let confirmation=null,recaptcha=null,user=null,profiles=[],activeChatId=null,chatUnsub=null;
 const msg=(id,t)=>$(id).textContent=t;
 function setupCaptcha(){if(!recaptcha)recaptcha=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});return recaptcha}
 $("sendOtp").onclick=async()=>{const btn=$("sendOtp");btn.disabled=true;msg("authStatus","कृपया प्रतीक्षा करें… reCAPTCHA जाँच हो रही है।");try{const phone=$("phone").value.trim();if(!/^\+?[1-9]\d{7,14}$/.test(phone))throw Error("देश कोड सहित सही नंबर लिखें, जैसे +919876543210");const verifier=setupCaptcha();await verifier.render();msg("authStatus","अब SMS OTP भेजा जा रहा है…");confirmation=await signInWithPhoneNumber(auth,phone,verifier);$("otpArea").classList.remove("hidden");msg("authStatus","OTP भेज दिया गया है। SMS जाँचें।");}catch(e){msg("authStatus","OTP नहीं भेजा जा सका: "+(e.code||"")+" "+(e.message||"कृपया फिर कोशिश करें।"));if(recaptcha){try{recaptcha.clear()}catch{}recaptcha=null;}}finally{btn.disabled=false;}};
@@ -31,14 +34,71 @@ $("verifyOtp").onclick=async()=>{try{await confirmation.confirm($("otp").value.t
 $("google").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){msg("authStatus",e.message)}};
 $("emailSignup").onclick=async()=>{try{await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(e){msg("authStatus",e.message)}};
 $("emailLogin").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(e){msg("authStatus",e.message)}};
-onAuthStateChanged(auth,async u=>{user=u;$("quickLogout").classList.toggle("hidden",!u);$("auth").classList.toggle("hidden",!!u);$("nav").classList.toggle("hidden",!u);$("app").classList.add("hidden");$("setup").classList.add("hidden");if(!u)return;try{const s=await getDoc(doc(db,"users",u.uid));$("loadError").classList.add("hidden");if(s.exists()){const d=s.data();$("app").classList.remove("hidden");$("hello").textContent="नमस्ते, "+(d.fullName||"Creator");loadPrivate();}else{$("setup").classList.remove("hidden");}}catch(e){$("loadError").classList.remove("hidden");msg("loadErrorText","Firebase Database अनुमति/कनेक्शन समस्या: "+e.message);$("nav").classList.add("hidden");}});
+onAuthStateChanged(auth,async u=>{user=u;$("quickLogout").classList.toggle("hidden",!u);$("auth").classList.toggle("hidden",!!u);$("nav").classList.toggle("hidden",!u);$("app").classList.add("hidden");$("setup").classList.add("hidden");if(!u)return;try{const s=await getDoc(doc(db,"users",u.uid));$("loadError").classList.add("hidden");if(s.exists()){const d=s.data();$("app").classList.remove("hidden");$("hello").textContent="नमस्ते, "+(d.fullName||"Creator");$("myProfileText").textContent=(d.fullName||"")+" @"+(d.handle||"")+" "+(d.bio||"");loadPrivate();}else{$("setup").classList.remove("hidden");}}catch(e){$("loadError").classList.remove("hidden");msg("loadErrorText","Firebase Database अनुमति/कनेक्शन समस्या: "+e.message);$("nav").classList.add("hidden");}});
 $("finishSetup").onclick=async()=>{try{const fullName=$("fullName").value.trim(),handle=$("handle").value.trim().replace(/^@/,""),gender=$("gender").value;if(!fullName||!handle||!gender)throw Error("नाम, Username और Gender चुनें।");await setDoc(doc(db,"users",user.uid),{fullName,handle,gender,bio:$("bio").value.trim(),createdAt:serverTimestamp()});await setDoc(doc(db,"creators",user.uid),{displayName:fullName,username:handle,ownerUid:user.uid,instagramUrl:"",youtubeUrl:"",telegramUrl:"",updatedAt:serverTimestamp()});}catch(e){msg("setupStatus",e.message)}};
 async function loadPrivate(){try{const s=await getDoc(doc(db,"users",user.uid));if(s.exists()){const d=s.data();$("myIg").value=d.privateInstagram||"";$("myYt").value=d.privateYoutube||"";$("myTg").value=d.privateTelegram||"";$("myOther").value=d.privateOther||"";}}catch(e){msg("privateStatus",e.message)}}
 $("saveLinks").onclick=async()=>{try{await setDoc(doc(db,"users",user.uid),{privateInstagram:$("myIg").value.trim(),privateYoutube:$("myYt").value.trim(),privateTelegram:$("myTg").value.trim(),privateOther:$("myOther").value.trim()},{merge:true});msg("privateStatus","निजी लिंक सेव हो गए।")}catch(e){msg("privateStatus",e.message)}};
 $("savePublic").onclick=async()=>{try{const instagramUrl=$("pubIg").value.trim(),youtubeUrl=$("pubYt").value.trim(),telegramUrl=$("pubTg").value.trim();await setDoc(doc(db,"creators",user.uid),{instagramUrl,youtubeUrl,telegramUrl,ownerUid:user.uid,updatedAt:serverTimestamp()},{merge:true});msg("directoryStatus","Public profile अपडेट हुई।")}catch(e){msg("directoryStatus",e.message)}};
-function draw(){const term=$("search").value.toLowerCase(),items=profiles.filter(p=>(p.displayName||"").toLowerCase().includes(term)||(p.username||"").toLowerCase().includes(term));$("directory").innerHTML=items.map(p=>'<div class="profile"><b>'+esc(p.displayName||"Creator")+'</b><div class="small">@'+esc(p.username||"")+'</div>'+(p.instagramUrl?'<a class="pill" target="_blank" rel="noopener" href="'+url(p.instagramUrl)+'">Instagram</a>':"")+(p.youtubeUrl?'<a class="pill" target="_blank" rel="noopener" href="'+url(p.youtubeUrl)+'">YouTube</a>':"")+(p.telegramUrl?'<a class="pill" target="_blank" rel="noopener" href="'+url(p.telegramUrl)+'">Telegram</a>':"")+'</div>').join("")||'<p class="muted">अभी कोई public creator नहीं है।</p>'; $("members").textContent=profiles.length;$("igCount").textContent=profiles.filter(p=>p.instagramUrl).length;$("ytCount").textContent=profiles.filter(p=>p.youtubeUrl).length;$("tgCount").textContent=profiles.filter(p=>p.telegramUrl).length}
+function draw(){
+ const term=$("search").value.toLowerCase();
+ const items=profiles.filter(p=>(p.displayName||"").toLowerCase().includes(term)||(p.username||"").toLowerCase().includes(term));
+ $("directory").innerHTML=items.map(p=>{
+  const links=(p.instagramUrl?'<a class="pill" target="_blank" rel="noopener" href="'+url(p.instagramUrl)+'">Instagram</a>':"")+(p.youtubeUrl?'<a class="pill" target="_blank" rel="noopener" href="'+url(p.youtubeUrl)+'">YouTube</a>':"")+(p.telegramUrl?'<a class="pill" target="_blank" rel="noopener" href="'+url(p.telegramUrl)+'">Telegram</a>':"");
+  const actions=p.ownerUid!==user.uid?'<button onclick="window.rsFollow(\''+esc(p.ownerUid)+'\')">Follow</button><button class="dark" onclick="window.rsMessage(\''+esc(p.ownerUid)+'\',\''+esc(p.displayName||"Creator")+'\')">Message</button>':"";
+  return '<div class="profile"><b>'+esc(p.displayName||"Creator")+'</b><div class="small">@'+esc(p.username||"")+'</div>'+links+actions+'</div>';
+ }).join("")||'<p class="muted">अभी कोई public creator नहीं है।</p>';
+ $("members").textContent=profiles.length;
+ $("igCount").textContent=profiles.filter(p=>p.instagramUrl).length;
+ $("ytCount").textContent=profiles.filter(p=>p.youtubeUrl).length;
+ $("tgCount").textContent=profiles.filter(p=>p.telegramUrl).length;
+}
+
+window.rsFollow=async creatorUid=>{
+ try{
+  const id=user.uid+"_"+creatorUid,ref=doc(db,"follows",id),s=await getDoc(ref);
+  if(s.exists()){await deleteDoc(ref);alert("RS पर Unfollow हो गया।")}
+  else{await setDoc(ref,{followerUid:user.uid,creatorUid,createdAt:serverTimestamp()});alert("RS पर Follow हो गया।")}
+ }catch(e){alert("Follow error: "+e.message)}
+};
+window.rsMessage=async(creatorUid,name)=>{
+ try{
+  if(creatorUid===user.uid)return;
+  const ids=[user.uid,creatorUid].sort(),id=ids.join("_");
+  await setDoc(doc(db,"chats",id),{participants:ids,updatedAt:serverTimestamp()},{merge:true});
+  activeChatId=id;$("chatWith").textContent="Chat: "+name;$("messageStatus").textContent="";
+  if(chatUnsub)chatUnsub();
+  chatUnsub=onSnapshot(query(collection(db,"chats",id,"messages"),orderBy("createdAt")),snap=>{
+   $("chatMessages").innerHTML=snap.docs.map(d=>{const m=d.data();return '<div><b>'+(m.senderUid===user.uid?'तुम':'दूसरा सदस्य')+':</b> '+esc(m.text||'')+'</div>'}).join("")||"अभी कोई मैसेज नहीं।";
+   $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+  },e=>$("messageStatus").textContent=e.message);
+  $("messageSection").scrollIntoView({behavior:"smooth"});
+ }catch(e){$("messageStatus").textContent="Chat error: "+e.message}
+};
+$("sendMessage").onclick=async()=>{
+ const t=$("messageText").value.trim();
+ if(!activeChatId){$("messageStatus").textContent="पहले Search में किसी Creator का Message दबाएँ।";return}
+ if(!t)return;
+ try{await addDoc(collection(db,"chats",activeChatId,"messages"),{senderUid:user.uid,text:t,createdAt:serverTimestamp()});$("messageText").value=""}
+ catch(e){$("messageStatus").textContent="मैसेज नहीं गया: "+e.message}
+};
+function youtubeId(v){
+ try{const u=new URL(v);if(u.hostname.includes("youtu.be"))return u.pathname.slice(1);if(u.hostname.includes("youtube.com"))return u.searchParams.get("v")||u.pathname.split("/").filter(Boolean).pop()}
+ catch(e){}
+ return null;
+}
+$("postVideo").onclick=async()=>{
+ const title=$("videoTitle").value.trim(),videoUrl=$("videoUrl").value.trim(),videoId=youtubeId(videoUrl);
+ if(!title||!videoId){$("videoStatus").textContent="वीडियो का नाम और सही YouTube वीडियो लिंक डालें।";return}
+ try{await addDoc(collection(db,"videos"),{title,videoUrl,videoId,ownerUid:user.uid,createdAt:serverTimestamp()});$("videoTitle").value="";$("videoUrl").value="";$("videoStatus").textContent="वीडियो शेयर हो गई।"}
+ catch(e){$("videoStatus").textContent="वीडियो सेव नहीं हुई: "+e.message}
+};
+onSnapshot(collection(db,"videos"),snap=>{
+ $("videoFeed").innerHTML=snap.docs.map(d=>{const v=d.data();return '<div class="profile"><b>'+esc(v.title||"Video")+'</b><div style="position:relative;padding-bottom:56.25%;height:0;margin-top:10px"><iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(v.videoId)+'" title="YouTube video" style="position:absolute;inset:0;width:100%;height:100%;border:0" allowfullscreen loading="lazy"></iframe></div><p class="small">YouTube की सार्वजनिक वीडियो</p></div>'}).join("")||'<p class="muted">अभी कोई वीडियो शेयर नहीं हुई।</p>';
+},e=>$("videoStatus").textContent=e.message);
+$("goMyProfile").onclick=()=> $("myIg").scrollIntoView({behavior:"smooth"});
+
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function url(v){try{const u=new URL(v);return u.protocol==="https:"?u.href:"#"}catch{return "#"}}
 $("search").oninput=draw;onSnapshot(collection(db,"creators"),s=>{profiles=s.docs.map(d=>d.data());draw()},e=>msg("directoryStatus",e.message));
-$("logout").onclick=()=>signOut(auth);$("quickLogout").onclick=()=>signOut(auth);$("errorLogout").onclick=()=>signOut(auth);document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const v=b.dataset.go;if(v==="directory")$("search").focus();else if(v==="profile")$("myIg").scrollIntoView({behavior:"smooth"});else if(v==="home")window.scrollTo({top:0,behavior:"smooth"});else alert("Private Messages अगली development stage में जोड़े जाएँगे।")});
+$("logout").onclick=()=>signOut(auth);$("quickLogout").onclick=()=>signOut(auth);$("errorLogout").onclick=()=>signOut(auth);document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const v=b.dataset.go;if(v==="directory")$("search").focus();else if(v==="profile")$("myProfileSection").scrollIntoView({behavior:"smooth"});else if(v==="videos")$("videoSection").scrollIntoView({behavior:"smooth"});else if(v==="messages")$("messageSection").scrollIntoView({behavior:"smooth"});else if(v==="home")window.scrollTo({top:0,behavior:"smooth"})});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("./service-worker.js").catch(()=>{});
 </script></body></html>
